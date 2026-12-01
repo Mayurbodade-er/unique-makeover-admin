@@ -3,6 +3,7 @@ package com.uniquemakeover.admin.core.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -26,6 +27,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import com.uniquemakeover.admin.core.ui.theme.BlushSurface
 import com.uniquemakeover.admin.core.ui.theme.BrandPrimary
 import com.uniquemakeover.admin.core.ui.theme.SurfaceCard
@@ -34,20 +37,22 @@ import com.uniquemakeover.admin.core.ui.theme.WarmBackground
 import com.uniquemakeover.admin.navigation.Routes
 
 private const val MEDIUM_WIDTH_BREAKPOINT_DP = 600
+private const val BOTTOM_NAV_LABEL_SIZE_SP = 10
 
 data class NavItem(
     val route: String,
     val label: String,
+    val shortLabel: String,
     val icon: ImageVector
 )
 
 val MainNavItems = listOf(
-    NavItem(Routes.Dashboard, "Dashboard", Icons.Outlined.Dashboard),
-    NavItem(Routes.Appointments, "Appointments", Icons.Outlined.Event),
-    NavItem(Routes.Services, "Services", Icons.Outlined.ContentCut),
-    NavItem(Routes.Clients, "Clients", Icons.Outlined.People),
-    NavItem(Routes.Reminders, "Reminders", Icons.Outlined.Notifications),
-    NavItem(Routes.Settings, "Settings", Icons.Outlined.Settings)
+    NavItem(Routes.Dashboard, "Dashboard", "Home", Icons.Outlined.Dashboard),
+    NavItem(Routes.Appointments, "Appointments", "Appts", Icons.Outlined.Event),
+    NavItem(Routes.Services, "Services", "Services", Icons.Outlined.ContentCut),
+    NavItem(Routes.Clients, "Clients", "Clients", Icons.Outlined.People),
+    NavItem(Routes.Reminders, "Reminders", "Alerts", Icons.Outlined.Notifications),
+    NavItem(Routes.Settings, "Settings", "Settings", Icons.Outlined.Settings)
 )
 
 @Composable
@@ -160,6 +165,7 @@ private fun PhoneNavLayout(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
         ) {
             content()
         }
@@ -177,7 +183,15 @@ private fun AppBottomNavigationBar(
                 selected = currentRoute == item.route,
                 onClick = { onNavigate(item.route) },
                 icon = { Icon(imageVector = item.icon, contentDescription = item.label) },
-                label = { Text(text = item.label) },
+                label = {
+                    Text(
+                        text = item.shortLabel,
+                        fontSize = BOTTOM_NAV_LABEL_SIZE_SP.sp,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = BrandPrimary,
                     selectedTextColor = BrandPrimary,

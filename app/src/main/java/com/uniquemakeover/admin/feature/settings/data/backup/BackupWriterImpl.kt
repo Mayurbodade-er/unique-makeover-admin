@@ -24,6 +24,7 @@ class BackupWriterImpl @Inject constructor(
 
     private val json = Json {
         prettyPrint = true
+        encodeDefaults = true
         isLenient = true
         ignoreUnknownKeys = true
     }

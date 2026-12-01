@@ -139,7 +139,7 @@ class DashboardKpiIntegrationTest {
             }
 
             composeTestRule.onNodeWithText("Unique Makeover").assertIsDisplayed()
-            composeTestRule.onNodeWithText("Today's Operations · 2026-11-20").assertIsDisplayed()
+            composeTestRule.onNodeWithText("Today's Operations · Fri, 20 Nov 2026").assertIsDisplayed()
             composeTestRule.onNodeWithText("Operational Overview").assertIsDisplayed()
             composeTestRule.onNodeWithText("Scheduled Volume").assertIsDisplayed()
             composeTestRule.onNodeWithText("₹ 3,000").assertIsDisplayed()

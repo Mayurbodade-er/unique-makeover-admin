@@ -16,12 +16,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -40,12 +40,13 @@ import com.uniquemakeover.admin.core.ui.theme.BlushSurface
 import com.uniquemakeover.admin.core.ui.theme.BorderLine
 import com.uniquemakeover.admin.core.ui.theme.BrandPrimary
 import com.uniquemakeover.admin.core.ui.theme.GoldSoft
-import com.uniquemakeover.admin.core.ui.theme.InputBorder
 import com.uniquemakeover.admin.core.ui.theme.LuxuryGold
 import com.uniquemakeover.admin.core.ui.theme.SurfaceCard
+import com.uniquemakeover.admin.core.ui.theme.TextMuted
 import com.uniquemakeover.admin.core.ui.theme.TextPrimary
 
 private const val CARD_ASPECT_RATIO = 1.4f
+private const val COMPACT_PLACEHOLDER_HEIGHT_DP = 84
 
 @Composable
 fun ServiceCard(
@@ -101,10 +102,17 @@ private fun ServiceImageHeader(
     name: String,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier
+    val sizeModifier = if (!imagePath.isNullOrBlank()) {
+        modifier
             .fillMaxWidth()
             .aspectRatio(CARD_ASPECT_RATIO)
+    } else {
+        modifier
+            .fillMaxWidth()
+            .height(COMPACT_PLACEHOLDER_HEIGHT_DP.dp)
+    }
+    Box(
+        modifier = sizeModifier
             .clip(RoundedCornerShape(12.dp))
             .background(GoldSoft),
         contentAlignment = Alignment.Center
@@ -146,19 +154,18 @@ private fun ServicePriceBadge(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Surface(
-            shape = RoundedCornerShape(8.dp),
-            color = BlushSurface,
-            border = BorderStroke(1.dp, InputBorder)
-        ) {
-            Text(
-                text = "₹ $rate",
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontWeight = FontWeight.Bold
-                ),
-                color = BrandPrimary,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-            )
-        }
+        Text(
+            text = "₹ $rate",
+            style = MaterialTheme.typography.titleSmall.copy(
+                fontWeight = FontWeight.Bold
+            ),
+            color = BrandPrimary
+        )
+        Icon(
+            imageVector = Icons.Outlined.Edit,
+            contentDescription = "Edit service",
+            tint = TextMuted,
+            modifier = Modifier.size(16.dp)
+        )
     }
 }

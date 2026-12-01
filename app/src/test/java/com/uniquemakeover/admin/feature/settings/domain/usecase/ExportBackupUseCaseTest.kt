@@ -6,7 +6,7 @@ import com.uniquemakeover.admin.core.domain.repository.ClientNoteRepository
 import com.uniquemakeover.admin.core.domain.repository.ServiceRepository
 import com.uniquemakeover.admin.core.domain.repository.SettingsRepository
 import com.uniquemakeover.admin.core.domain.result.DataResult
-import com.uniquemakeover.admin.core.ui.UiText
+import com.uniquemakeover.admin.core.common.UiText
 import com.uniquemakeover.admin.core.util.TimeProvider
 import com.uniquemakeover.admin.feature.appointments.domain.model.Appointment
 import com.uniquemakeover.admin.feature.appointments.domain.repository.AppointmentRepository

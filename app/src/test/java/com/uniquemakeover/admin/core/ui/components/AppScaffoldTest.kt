@@ -34,10 +34,11 @@ class AppScaffoldTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Dashboard").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Appointments").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Home").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Appts").assertIsDisplayed()
         composeTestRule.onNodeWithText("Services").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Reminders").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Clients").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Alerts").assertIsDisplayed()
         composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
         composeTestRule.onNodeWithText("Services Content").assertIsDisplayed()
     }

@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,6 +26,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -62,7 +64,9 @@ private val EmptyIconBgColor = Color(0xFFE8F5E9)
 @Composable
 fun RemindersRoute(
     viewModel: RemindersViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onBookForTomorrow: () -> Unit = {},
+    onEditTemplate: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val actions = remember(viewModel) {
@@ -77,7 +81,9 @@ fun RemindersRoute(
     RemindersScreen(
         uiState = uiState,
         actions = actions,
-        modifier = modifier
+        modifier = modifier,
+        onBookForTomorrow = onBookForTomorrow,
+        onEditTemplate = onEditTemplate
     )
 }
 
@@ -85,7 +91,9 @@ fun RemindersRoute(
 fun RemindersScreen(
     uiState: RemindersUiState,
     actions: RemindersActions = RemindersActions(),
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onBookForTomorrow: () -> Unit = {},
+    onEditTemplate: () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -120,6 +128,8 @@ fun RemindersScreen(
         RemindersBodyContent(
             uiState = uiState,
             actions = actions,
+            onBookForTomorrow = onBookForTomorrow,
+            onEditTemplate = onEditTemplate,
             modifier = Modifier.padding(innerPadding)
         )
     }
@@ -129,6 +139,8 @@ fun RemindersScreen(
 private fun RemindersBodyContent(
     uiState: RemindersUiState,
     actions: RemindersActions,
+    onBookForTomorrow: () -> Unit,
+    onEditTemplate: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -142,6 +154,8 @@ private fun RemindersBodyContent(
             uiState.queue.isEmpty() -> {
                 EmptyRemindersView(
                     tomorrowDate = uiState.tomorrowDateDisplay,
+                    onBookForTomorrow = onBookForTomorrow,
+                    onEditTemplate = onEditTemplate,
                     modifier = Modifier.align(Alignment.Center)
                 )
             }
@@ -190,16 +204,23 @@ private fun ClipboardFallbackDialog(
 private fun RemindersTopBar() {
     TopAppBar(
         title = {
-            Text(
-                text = "Appointment Reminders",
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.Bold
-                ),
-                color = Color.White
-            )
+            Column {
+                Text(
+                    text = "Appointment Reminders",
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = BrandPrimary
+                )
+                Text(
+                    text = "Tomorrow's 1-tap WhatsApp queue",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMuted
+                )
+            }
         },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = BrandPrimary)
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = WarmBackground)
     )
 }
 
@@ -284,6 +305,8 @@ private fun RemindersHeaderCard(uiState: RemindersUiState) {
 @Composable
 private fun EmptyRemindersView(
     tomorrowDate: String,
+    onBookForTomorrow: () -> Unit,
+    onEditTemplate: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -333,6 +356,29 @@ private fun EmptyRemindersView(
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextMuted
             )
+            EmptyRemindersActions(
+                onBookForTomorrow = onBookForTomorrow,
+                onEditTemplate = onEditTemplate
+            )
         }
+    }
+}
+
+@Composable
+private fun EmptyRemindersActions(
+    onBookForTomorrow: () -> Unit,
+    onEditTemplate: () -> Unit
+) {
+    Button(
+        onClick = onBookForTomorrow,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = BrandPrimary,
+            contentColor = Color.White
+        )
+    ) {
+        Text("+ Book for Tomorrow", fontWeight = FontWeight.Bold)
+    }
+    OutlinedButton(onClick = onEditTemplate) {
+        Text("Edit WhatsApp Template →", color = BrandPrimary)
     }
 }

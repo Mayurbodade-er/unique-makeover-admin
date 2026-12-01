@@ -343,3 +343,17 @@ Sunita rarely changes all settings at once—she usually opens Settings for **on
 | **P1 (High-Impact UX)** | Convert Settings into **collapsible accordion cards** so `Security`, `WhatsApp/UPI`, and `Backup` are reachable without scrolling 5 screens. | Medium | Dramatically improves Settings findability |
 | **P1 (High-Impact UX)** | Fix **Wallpaper preview box** in Branding (move icon/button to top-right pill `"Change Wallpaper"`, keep sample text clean at bottom). | Small | Eliminates icon/text overlap |
 | **P2 (Polish)** | Replace `"PBKDF2 & Android Keystore"` with `"4-digit owner passcode active"` and replace OS emojis in section titles with Material vector icons. | Small | Cleaner, luxury boutique tone |
+
+---
+
+## 6. Part 3: Review of Screens 11–14 (Reminder Template & Booking Sheet)
+
+**Reviewed Artifacts:** [`11_settings_template_preview.png`](file:///home/shunya/Projects/uniqmaleoveradmin/screens/11_settings_template_preview.png), [`12_new_booking.png`](file:///home/shunya/Projects/uniqmaleoveradmin/screens/12_new_booking.png), [`13_new_booking_slots_payment.png`](file:///home/shunya/Projects/uniqmaleoveradmin/screens/13_new_booking_slots_payment.png), [`14_book_appointment.png`](file:///home/shunya/Projects/uniqmaleoveradmin/screens/14_book_appointment.png).
+
+### Observations & Polish Items Logged
+1. **Reminder Template `Reset Default` Button Wrapping ([`11_settings_template_preview.png`](file:///home/shunya/Projects/uniqmaleoveradmin/screens/11_settings_template_preview.png)):**
+   - `"Reset Default"` wrapped onto 2 lines (`Reset` / `Default`) inside the half-width button. Fixed with `maxLines = 1, softWrap = false`.
+2. **Booking Sheet Date & Emoji Polish ([`12_new_booking.png`](file:///home/shunya/Projects/uniqmaleoveradmin/screens/12_new_booking.png), [`14_book_appointment.png`](file:///home/shunya/Projects/uniqmaleoveradmin/screens/14_book_appointment.png)):**
+   - `"Pick Date 📅"` uses a raw OS emoji (`July 17` calendar) instead of a Material calendar icon, and `"Select Time Slot (2026-12-01)"` uses a raw ISO date.
+3. **Billing Input Label Wrapping & Footer Clearance ([`13_new_booking_slots_payment.png`](file:///home/shunya/Projects/uniqmaleoveradmin/screens/13_new_booking_slots_payment.png)):**
+   - `"Advance Paid (₹)"` wraps `(₹)` onto a second line, making it taller than `"Discount (₹)"`. Shortening to `"Advance (₹)"` keeps both billing fields aligned, and adding `16dp` bottom clearance prevents `"Save Appointment"` from sitting flush against the system nav bar.

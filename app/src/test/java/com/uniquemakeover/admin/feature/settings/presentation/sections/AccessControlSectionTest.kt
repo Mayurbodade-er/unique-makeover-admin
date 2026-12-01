@@ -28,9 +28,9 @@ class AccessControlSectionTest {
             }
         }
 
-        composeTestRule.onNodeWithText("🔒 Security & Access Control").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Security & Access Control").assertIsDisplayed()
         composeTestRule.onNodeWithText("Admin Access PIN").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Protected with PBKDF2 & Android Keystore").assertIsDisplayed()
+        composeTestRule.onNodeWithText("4-digit owner passcode active").assertIsDisplayed()
         composeTestRule.onNodeWithText(" Change PIN").assertIsDisplayed()
     }
 

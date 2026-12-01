@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -19,8 +20,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.PendingActions
@@ -39,7 +40,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.uniquemakeover.admin.core.ui.theme.BrandPrimary
 import com.uniquemakeover.admin.core.ui.theme.DangerCancel
 import com.uniquemakeover.admin.core.ui.theme.LuxuryGold
@@ -49,9 +52,9 @@ import com.uniquemakeover.admin.core.ui.theme.TextPrimary
 import com.uniquemakeover.admin.core.ui.theme.WarningDue
 import com.uniquemakeover.admin.feature.dashboard.domain.model.AlertBanner
 
-private const val ACCENT_STRIP_WIDTH_DP = 6
-private const val ICON_BOX_SIZE_DP = 40
-private const val ICON_SIZE_DP = 22
+private const val ACCENT_STRIP_WIDTH_DP = 4
+private const val ICON_BOX_SIZE_DP = 32
+private const val ICON_SIZE_DP = 18
 
 private data class BannerVisuals(
     val title: String,
@@ -92,11 +95,11 @@ fun AlertBannerCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(12.dp),
-                verticalAlignment = Alignment.Top
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 BannerIconBox(icon = visuals.icon, tint = visuals.accentColor)
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(10.dp))
                 BannerContent(
                     visuals = visuals,
                     onActionClick = onActionClick,
@@ -132,43 +135,50 @@ private fun BannerContent(
     onDismissClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top
-        ) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = visuals.title,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary,
-                modifier = Modifier.weight(1f)
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-            IconButton(
-                onClick = onDismissClick,
-                modifier = Modifier.size(24.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Close,
-                    contentDescription = "Dismiss",
-                    tint = TextMuted,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
+            Text(
+                text = visuals.description,
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                color = TextMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = visuals.description,
-            style = MaterialTheme.typography.bodySmall,
-            color = TextMuted
-        )
-        Spacer(modifier = Modifier.height(8.dp))
         TextButton(
             onClick = onActionClick,
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
             colors = ButtonDefaults.textButtonColors(contentColor = visuals.accentColor)
         ) {
-            Text(text = visuals.actionText, fontWeight = FontWeight.SemiBold)
+            Text(
+                text = visuals.actionText,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1
+            )
+        }
+        IconButton(
+            onClick = onDismissClick,
+            modifier = Modifier.size(28.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Close,
+                contentDescription = "Dismiss",
+                tint = TextMuted,
+                modifier = Modifier.size(16.dp)
+            )
         }
     }
 }
@@ -180,14 +190,14 @@ private fun resolveBannerVisuals(banner: AlertBanner): BannerVisuals {
             description = "No database backup found. Protect client records.",
             actionText = "Backup Now →",
             accentColor = DangerCancel,
-            icon = Icons.Outlined.CloudOff
+            icon = Icons.Outlined.Backup
         )
         is AlertBanner.BackupOverdue -> BannerVisuals(
             title = "Backup Overdue!",
             description = "Last backup was ${banner.daysSinceLast} days ago. Protect client records.",
             actionText = "Backup Now →",
             accentColor = DangerCancel,
-            icon = Icons.Outlined.CloudOff
+            icon = Icons.Outlined.Backup
         )
         is AlertBanner.RemindersPending -> BannerVisuals(
             title = "Reminders Pending",

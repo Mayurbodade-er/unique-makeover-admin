@@ -3,6 +3,9 @@ package com.uniquemakeover.admin.feature.dashboard.presentation
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -374,7 +377,7 @@ private fun DashboardScrollableContent(
         KpiRow(kpis = uiState.kpis)
         Spacer(modifier = Modifier.height(24.dp))
         DashboardScheduleSection(schedule = uiState.schedule, actions = actions.schedule)
-        Spacer(modifier = Modifier.height(64.dp))
+        Spacer(modifier = Modifier.height(88.dp))
     }
 }
 
@@ -431,10 +434,11 @@ private fun DashboardTopBar(
     logoPath: String?
 ) {
     val context = LocalContext.current
+    val displayDate = formatDisplayDate(todayDate)
     val subtitle = if (tagline.isNotBlank() && tagline != "Luxury Beauty Parlour") {
-        "$tagline · $todayDate"
+        "$tagline · $displayDate"
     } else {
-        "Today's Operations · $todayDate"
+        "Today's Operations · $displayDate"
     }
     TopAppBar(
         title = {
@@ -492,6 +496,13 @@ private fun DashboardSnackbarHost(snackbarHostState: SnackbarHostState) {
             shape = RoundedCornerShape(SNACKBAR_CORNER_RADIUS_DP.dp)
         )
     }
+}
+
+private fun formatDisplayDate(isoDate: String): String {
+    return runCatching {
+        val date = LocalDate.parse(isoDate)
+        date.format(DateTimeFormatter.ofPattern("EEE, dd MMM yyyy", Locale.ENGLISH))
+    }.getOrDefault(isoDate)
 }
 
 private fun openWhatsApp(context: Context, rawPhone: String) {

@@ -126,30 +126,46 @@ fun AppointmentsScreen(
             )
         }
     ) { innerPadding ->
-        Box(
+        AppointmentsBody(
+            uiState = uiState,
+            actions = actions,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-        ) {
-            when {
-                uiState.isLoading && uiState.appointments.isEmpty() -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = BrandPrimary)
-                    }
+        )
+    }
+}
+
+@Composable
+private fun AppointmentsBody(
+    uiState: AppointmentsUiState,
+    actions: AppointmentsActions,
+    modifier: Modifier = Modifier
+) {
+    Box(modifier = modifier) {
+        when {
+            uiState.isLoading && uiState.appointments.isEmpty() -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = BrandPrimary)
                 }
-                uiState.appointments.isEmpty() -> {
-                    EmptyAppointmentsView(
-                        onClearFilters = actions.onClearFilters,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-                else -> {
-                    AppointmentsList(
-                        appointments = uiState.appointments,
-                        onAppointmentClick = actions.onAppointmentClick,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
+            }
+            uiState.appointments.isEmpty() -> {
+                val hasActiveFilter = uiState.filter.searchQuery.isNotBlank() ||
+                    uiState.tabCounts.all > 0 ||
+                    (uiState.filter.tab.name != "UPCOMING" && uiState.filter.tab.name != "ALL")
+                EmptyAppointmentsView(
+                    onClearFilters = actions.onClearFilters,
+                    hasActiveFilter = hasActiveFilter,
+                    onBookAppointment = actions.onOpenBooking,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+            else -> {
+                AppointmentsList(
+                    appointments = uiState.appointments,
+                    onAppointmentClick = actions.onAppointmentClick,
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
     }
@@ -236,7 +252,7 @@ private fun AppointmentsList(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(vertical = 12.dp),
+        contentPadding = PaddingValues(top = 12.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         items(

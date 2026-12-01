@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.Cancel
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.outlined.Payments
@@ -19,8 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.uniquemakeover.admin.core.ui.theme.BlushSurface
 import com.uniquemakeover.admin.core.ui.theme.BrandPrimary
-import com.uniquemakeover.admin.core.ui.theme.DangerCancel
-import com.uniquemakeover.admin.core.ui.theme.DangerSoft
 import com.uniquemakeover.admin.core.ui.theme.GoldSoft
 import com.uniquemakeover.admin.core.ui.theme.LuxuryGold
 import com.uniquemakeover.admin.core.ui.theme.SuccessOk
@@ -87,27 +83,12 @@ private fun buildKpiCards(kpis: DashboardKpis): List<KpiCardData> = listOf(
         valueColor = WarningDue
     ),
     KpiCardData(
-        title = "Booked",
-        value = kpis.bookedCount.toString(),
+        title = "Today's Bookings",
+        value = (kpis.bookedCount + kpis.completedCount + kpis.cancelledCount).toString(),
         icon = Icons.Outlined.DateRange,
         iconTint = BrandPrimary,
         iconBgColor = BlushSurface,
-        valueColor = BrandPrimary
-    ),
-    KpiCardData(
-        title = "Completed",
-        value = kpis.completedCount.toString(),
-        icon = Icons.Outlined.CheckCircle,
-        iconTint = SuccessOk,
-        iconBgColor = SuccessSoft,
-        valueColor = SuccessOk
-    ),
-    KpiCardData(
-        title = "Cancelled",
-        value = kpis.cancelledCount.toString(),
-        icon = Icons.Outlined.Cancel,
-        iconTint = DangerCancel,
-        iconBgColor = DangerSoft,
-        valueColor = DangerCancel
+        valueColor = BrandPrimary,
+        subtitle = "${kpis.bookedCount} Open · ${kpis.completedCount} Done · ${kpis.cancelledCount} Cancel"
     )
 )

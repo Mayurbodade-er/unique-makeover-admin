@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -14,14 +15,20 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCut
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -31,8 +38,10 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,8 +56,10 @@ import com.uniquemakeover.admin.core.domain.model.Service
 import com.uniquemakeover.admin.core.ui.components.ConfirmDialog
 import com.uniquemakeover.admin.core.ui.components.ConfirmDialogConfig
 import com.uniquemakeover.admin.core.ui.theme.BlushSurface
+import com.uniquemakeover.admin.core.ui.theme.BorderLine
 import com.uniquemakeover.admin.core.ui.theme.BrandPrimary
 import com.uniquemakeover.admin.core.ui.theme.LuxuryGold
+import com.uniquemakeover.admin.core.ui.theme.SurfaceCard
 import com.uniquemakeover.admin.core.ui.theme.TextMuted
 import com.uniquemakeover.admin.core.ui.theme.TextPrimary
 import com.uniquemakeover.admin.core.ui.theme.WarmBackground
@@ -198,17 +209,24 @@ fun ServicesScreen(
 private fun ServicesTopBar() {
     TopAppBar(
         title = {
-            Text(
-                text = "Services Catalog",
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.Bold
-                ),
-                color = Color.White
-            )
+            Column {
+                Text(
+                    text = "Services Catalog",
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = BrandPrimary
+                )
+                Text(
+                    text = "Tap any service to edit rate or photo",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMuted
+                )
+            }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = BrandPrimary
+            containerColor = WarmBackground
         )
     )
 }
@@ -242,13 +260,64 @@ private fun ServicesScreenContent(
             }
         }
         else -> {
-            ServicesGrid(
-                services = uiState.services,
-                columns = columns,
-                onServiceClick = onServiceClick
-            )
+            var searchQuery by remember { mutableStateOf("") }
+            val filteredServices = remember(uiState.services, searchQuery) {
+                if (searchQuery.isBlank()) {
+                    uiState.services
+                } else {
+                    uiState.services.filter { it.name.contains(searchQuery.trim(), ignoreCase = true) }
+                }
+            }
+            Column(modifier = Modifier.fillMaxSize()) {
+                ServicesSearchBar(
+                    query = searchQuery,
+                    onQueryChange = { searchQuery = it }
+                )
+                ServicesGrid(
+                    services = filteredServices,
+                    columns = columns,
+                    onServiceClick = onServiceClick
+                )
+            }
         }
     }
+}
+
+@Composable
+private fun ServicesSearchBar(
+    query: String,
+    onQueryChange: (String) -> Unit
+) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        placeholder = { Text("Search services...", color = TextMuted) },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Outlined.Search,
+                contentDescription = "Search",
+                tint = BrandPrimary
+            )
+        },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(Icons.Outlined.Close, contentDescription = "Clear search", tint = TextMuted)
+                }
+            }
+        },
+        singleLine = true,
+        shape = RoundedCornerShape(16.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = SurfaceCard,
+            unfocusedContainerColor = SurfaceCard,
+            focusedBorderColor = BrandPrimary,
+            unfocusedBorderColor = BorderLine
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+    )
 }
 
 @Composable
@@ -261,7 +330,7 @@ private fun ServicesGrid(
     LazyVerticalGrid(
         columns = GridCells.Fixed(columns),
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {

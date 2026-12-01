@@ -25,7 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Spa
@@ -446,31 +445,38 @@ private fun WallpaperPreviewBox(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(BlushSurface),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Image,
-                    contentDescription = null,
-                    tint = LuxuryGold.copy(alpha = 0.5f),
-                    modifier = Modifier.size(48.dp)
-                )
-            }
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = SCRIM_ALPHA)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "Unique Makeover • Luxury Aesthetic",
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Serif
+                    .background(BlushSurface)
             )
         }
+
+        val hasCustomWallpaper = selectedWallpaperUri != null || (wallpaperFile != null && wallpaperFile.exists())
+        WallpaperScrimOverlay(hasCustomWallpaper = hasCustomWallpaper)
+    }
+}
+
+@Composable
+private fun WallpaperScrimOverlay(hasCustomWallpaper: Boolean) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = SCRIM_ALPHA))
+            .padding(14.dp)
+    ) {
+        if (!hasCustomWallpaper) {
+            Text(
+                text = "No wallpaper selected",
+                color = Color.White.copy(alpha = 0.85f),
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.align(Alignment.TopEnd)
+            )
+        }
+        Text(
+            text = "Unique Makeover • Luxury Aesthetic",
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Serif,
+            modifier = Modifier.align(Alignment.BottomStart)
+        )
     }
 }
 

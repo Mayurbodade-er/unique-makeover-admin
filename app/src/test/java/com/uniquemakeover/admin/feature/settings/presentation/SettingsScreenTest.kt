@@ -46,6 +46,7 @@ class SettingsScreenTest {
         }
 
         composeTestRule.onNodeWithText("Salon Settings").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Salon Hours, Slots & Staff").performClick()
         composeTestRule.onNodeWithText("Open Time").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("Close Time").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("Slot Duration").performScrollTo().assertIsDisplayed()
@@ -84,6 +85,7 @@ class SettingsScreenTest {
             }
         }
 
+        composeTestRule.onNodeWithText("Salon Hours, Slots & Staff").performClick()
         composeTestRule.onNodeWithText("Save Operations Settings").performScrollTo().performClick()
 
         assertTrue(clicked)

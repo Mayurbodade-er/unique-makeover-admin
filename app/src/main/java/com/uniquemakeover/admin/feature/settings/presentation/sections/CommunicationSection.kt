@@ -41,7 +41,9 @@ fun CommunicationSection(
     errorMessage: String? = null,
     modifier: Modifier = Modifier
 ) {
-    var phone by remember(initialConfig) { mutableStateOf(initialConfig.whatsappNumber) }
+    var phone by remember(initialConfig) {
+        mutableStateOf(normalizeTenDigitPhone(initialConfig.whatsappNumber))
+    }
     var upiId by remember(initialConfig) { mutableStateOf(initialConfig.merchantUpiId) }
 
     Column(
@@ -92,7 +94,7 @@ fun CommunicationSection(
 private fun CommunicationHeader() {
     Column {
         Text(
-            text = "💬 WhatsApp & 💳 UPI Communication",
+            text = "WhatsApp & UPI Communication",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = BrandPrimary
@@ -113,7 +115,7 @@ private fun WhatsAppPhoneField(
     OutlinedTextField(
         value = phone,
         onValueChange = { input ->
-            onPhoneChange(input.filter { it.isDigit() || it == '+' || it == ' ' })
+            onPhoneChange(normalizeTenDigitPhone(input))
         },
         modifier = Modifier.fillMaxWidth(),
         label = { Text("WhatsApp Contact Number") },
@@ -162,4 +164,18 @@ private fun MerchantUpiField(
             unfocusedBorderColor = BorderLine
         )
     )
+}
+
+private const val PHONE_WITH_COUNTRY_CODE_LEN = 12
+private const val TEN_DIGIT_PHONE_LEN = 10
+
+private fun normalizeTenDigitPhone(raw: String): String {
+    val digits = raw.filter(Char::isDigit)
+    return when {
+        digits.length == PHONE_WITH_COUNTRY_CODE_LEN && digits.startsWith("91") -> {
+            digits.drop(2)
+        }
+        digits.length > TEN_DIGIT_PHONE_LEN -> digits.take(TEN_DIGIT_PHONE_LEN)
+        else -> digits
+    }
 }

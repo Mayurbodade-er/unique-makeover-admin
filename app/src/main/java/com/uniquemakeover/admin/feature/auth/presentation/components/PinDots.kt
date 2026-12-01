@@ -75,8 +75,12 @@ fun PinDots(
                     .clip(CircleShape)
                     .background(dotColor)
                     .border(
-                        width = 1.5.dp,
-                        color = if (isError) DangerCancel else if (isFilled) BrandPrimary else InputBorder,
+                        width = 2.dp,
+                        color = when {
+                            isError -> DangerCancel
+                            isFilled -> BrandPrimary
+                            else -> BrandPrimary.copy(alpha = 0.45f)
+                        },
                         shape = CircleShape
                     )
             )

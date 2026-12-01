@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.uniquemakeover.admin.core.ui.theme.BorderLine
@@ -39,7 +40,8 @@ data class KpiCardData(
     val icon: ImageVector,
     val iconTint: Color,
     val iconBgColor: Color,
-    val valueColor: Color
+    val valueColor: Color,
+    val subtitle: String? = null
 )
 
 @Composable
@@ -58,31 +60,7 @@ fun KpiCard(
             .padding(14.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = data.title,
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = TextMuted
-            )
-            Box(
-                modifier = Modifier
-                    .size(ICON_CONTAINER_SIZE_DP.dp)
-                    .clip(CircleShape)
-                    .background(data.iconBgColor),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = data.icon,
-                    contentDescription = null,
-                    tint = data.iconTint,
-                    modifier = Modifier.size(ICON_SIZE_DP.dp)
-                )
-            }
-        }
+        KpiCardHeader(data = data)
         Spacer(modifier = Modifier.height(10.dp))
         Text(
             text = data.value,
@@ -90,5 +68,52 @@ fun KpiCard(
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold
         )
+        if (!data.subtitle.isNullOrBlank()) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = data.subtitle,
+                color = TextMuted,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun KpiCardHeader(data: KpiCardData) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = data.title,
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontWeight = FontWeight.SemiBold,
+                lineHeight = 16.sp
+            ),
+            color = TextMuted,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 8.dp)
+        )
+        Box(
+            modifier = Modifier
+                .size(ICON_CONTAINER_SIZE_DP.dp)
+                .clip(CircleShape)
+                .background(data.iconBgColor),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = data.icon,
+                contentDescription = null,
+                tint = data.iconTint,
+                modifier = Modifier.size(ICON_SIZE_DP.dp)
+            )
+        }
     }
 }

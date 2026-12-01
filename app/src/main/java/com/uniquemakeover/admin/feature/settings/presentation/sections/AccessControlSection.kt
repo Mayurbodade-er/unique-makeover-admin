@@ -96,7 +96,7 @@ fun AccessControlSection(
 private fun AccessControlHeader() {
     Column {
         Text(
-            text = "🔒 Security & Access Control",
+            text = "Security & Access Control",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = BrandPrimary
@@ -137,7 +137,7 @@ private fun AccessControlCardContent(onOpenDialog: () -> Unit) {
                     color = TextPrimary
                 )
                 Text(
-                    text = "Protected with PBKDF2 & Android Keystore",
+                    text = "4-digit owner passcode active",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextMuted
                 )

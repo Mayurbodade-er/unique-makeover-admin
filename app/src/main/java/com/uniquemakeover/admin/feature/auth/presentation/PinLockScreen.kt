@@ -105,7 +105,7 @@ fun PinLockScreen(
             onDigitClick = onDigitClick,
             onBackspace = onBackspace,
             enabled = !uiState.isLocked,
-            modifier = Modifier.padding(bottom = 16.dp)
+            modifier = Modifier.padding(bottom = 32.dp)
         )
     }
 }
@@ -165,18 +165,21 @@ private fun PinDotsSection(uiState: PinLockUiState) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        if (uiState.isError && uiState.errorMessage != null) {
-            val context = LocalContext.current
-            Text(
-                text = uiState.errorMessage.asString(context),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontWeight = FontWeight.SemiBold
-                ),
-                color = DangerCancel,
-                textAlign = TextAlign.Center
-            )
-        } else {
-            Spacer(modifier = Modifier.height(20.dp))
+        Box(
+            modifier = Modifier.height(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            if (uiState.isError && uiState.errorMessage != null) {
+                val context = LocalContext.current
+                Text(
+                    text = uiState.errorMessage.asString(context),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = DangerCancel,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }

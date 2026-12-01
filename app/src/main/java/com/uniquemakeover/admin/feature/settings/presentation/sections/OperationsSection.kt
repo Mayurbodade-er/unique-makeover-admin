@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.uniquemakeover.admin.core.domain.model.OperationsConfig
 import com.uniquemakeover.admin.core.ui.components.TimePickerField
 import com.uniquemakeover.admin.core.ui.theme.BlushSurface
@@ -180,7 +181,15 @@ private fun SlotIntervalSelector(
                 FilterChip(
                     selected = isSelected,
                     onClick = { onSelect(minutes) },
-                    label = { Text(text = "$minutes min") },
+                    modifier = Modifier.weight(1f),
+                    label = {
+                        Text(
+                            text = "$minutes min",
+                            fontSize = 12.sp,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = BlushSurface,
                         selectedLabelColor = BrandPrimary

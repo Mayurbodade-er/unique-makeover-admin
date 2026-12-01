@@ -141,6 +141,9 @@ private fun NavGraphBuilder.managementNavDestinations(navController: NavHostCont
             viewModel = hiltViewModel(),
             onClientClick = { phone ->
                 navController.navigate(Routes.clientDetail(phone))
+            },
+            onBookFirstVisit = {
+                navController.navigate(Routes.Appointments)
             }
         )
     }
@@ -153,7 +156,11 @@ private fun NavGraphBuilder.managementNavDestinations(navController: NavHostCont
     }
 
     composable(Routes.Reminders) {
-        RemindersRoute(viewModel = hiltViewModel())
+        RemindersRoute(
+            viewModel = hiltViewModel(),
+            onBookForTomorrow = { navController.navigate(Routes.Appointments) },
+            onEditTemplate = { navController.navigate(Routes.Settings) }
+        )
     }
 
     composable(Routes.Settings) {

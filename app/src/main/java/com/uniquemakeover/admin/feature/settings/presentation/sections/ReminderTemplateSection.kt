@@ -130,7 +130,7 @@ fun ReminderTemplateSection(
 private fun ReminderSectionHeader() {
     Column {
         Text(
-            text = "🔔 WhatsApp Reminder Template",
+            text = "WhatsApp Reminder Template",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = BrandPrimary
@@ -217,7 +217,12 @@ private fun TemplateActionButtons(
                 contentDescription = null,
                 modifier = Modifier.padding(end = 4.dp)
             )
-            Text("Reset Default", fontWeight = FontWeight.SemiBold)
+            Text(
+                text = "Reset Default",
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false
+            )
         }
 
         Button(

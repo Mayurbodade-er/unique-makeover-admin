@@ -1,5 +1,6 @@
 package com.uniquemakeover.admin.feature.clients.presentation.list
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,7 +21,11 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,13 +35,19 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uniquemakeover.admin.core.ui.theme.BlushSurface
+import com.uniquemakeover.admin.core.ui.theme.BorderLine
 import com.uniquemakeover.admin.core.ui.theme.BrandPrimary
 import com.uniquemakeover.admin.core.ui.theme.InputBorder
 import com.uniquemakeover.admin.core.ui.theme.SurfaceCard
@@ -46,18 +57,37 @@ import com.uniquemakeover.admin.core.ui.theme.WarmBackground
 import com.uniquemakeover.admin.feature.clients.domain.model.ClientProfile
 import com.uniquemakeover.admin.feature.clients.presentation.list.components.ClientRow
 
+private enum class ClientFilterOption(val label: String) {
+    ALL("All"),
+    REPEAT("Repeat (2+)"),
+    HIGH_VALUE("₹1,000+")
+}
+
+private const val HIGH_VALUE_THRESHOLD_INR = 1000
+
+data class ClientsActions(
+    val onSearchQueryChange: (String) -> Unit = {},
+    val onClearSearch: () -> Unit = {},
+    val onClientClick: (phone: String) -> Unit = {},
+    val onBookFirstVisit: () -> Unit = {}
+)
+
 @Composable
 fun ClientsRoute(
     viewModel: ClientsViewModel,
     modifier: Modifier = Modifier,
-    onClientClick: (phone: String) -> Unit = {}
+    onClientClick: (phone: String) -> Unit = {},
+    onBookFirstVisit: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     ClientsScreen(
         uiState = uiState,
-        onSearchQueryChange = viewModel::onSearchQueryChange,
-        onClearSearch = viewModel::clearSearch,
-        onClientClick = onClientClick,
+        actions = ClientsActions(
+            onSearchQueryChange = viewModel::onSearchQueryChange,
+            onClearSearch = viewModel::clearSearch,
+            onClientClick = onClientClick,
+            onBookFirstVisit = onBookFirstVisit
+        ),
         modifier = modifier
     )
 }
@@ -65,11 +95,18 @@ fun ClientsRoute(
 @Composable
 fun ClientsScreen(
     uiState: ClientsUiState,
-    onSearchQueryChange: (String) -> Unit,
-    onClearSearch: () -> Unit,
-    onClientClick: (phone: String) -> Unit,
+    actions: ClientsActions = ClientsActions(),
     modifier: Modifier = Modifier
 ) {
+    var selectedFilter by remember { mutableStateOf(ClientFilterOption.ALL) }
+    val filteredClients = remember(uiState.clients, selectedFilter) {
+        when (selectedFilter) {
+            ClientFilterOption.ALL -> uiState.clients
+            ClientFilterOption.REPEAT -> uiState.clients.filter { it.totalVisits >= 2 }
+            ClientFilterOption.HIGH_VALUE -> uiState.clients.filter { it.totalSpend >= HIGH_VALUE_THRESHOLD_INR }
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -77,25 +114,62 @@ fun ClientsScreen(
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         ClientsHeader(
-            totalClients = uiState.clients.size,
-            isSearching = uiState.searchQuery.isNotBlank()
+            totalClients = filteredClients.size,
+            isSearching = uiState.searchQuery.isNotBlank() || selectedFilter != ClientFilterOption.ALL
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
         ClientsSearchBar(
             query = uiState.searchQuery,
-            onQueryChange = onSearchQueryChange,
-            onClear = onClearSearch
+            onQueryChange = actions.onSearchQueryChange,
+            onClear = actions.onClearSearch
         )
+
+        if (uiState.clients.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(8.dp))
+            ClientsFilterChipsRow(
+                selectedFilter = selectedFilter,
+                onSelect = { selectedFilter = it }
+            )
+        }
 
         Spacer(modifier = Modifier.height(12.dp))
 
         ClientsContent(
-            uiState = uiState,
-            onClearSearch = onClearSearch,
-            onClientClick = onClientClick
+            uiState = uiState.copy(clients = filteredClients),
+            actions = actions.copy(
+                onClearSearch = {
+                    selectedFilter = ClientFilterOption.ALL
+                    actions.onClearSearch()
+                }
+            )
         )
+    }
+}
+
+@Composable
+private fun ClientsFilterChipsRow(
+    selectedFilter: ClientFilterOption,
+    onSelect: (ClientFilterOption) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        ClientFilterOption.entries.forEach { option ->
+            val selected = option == selectedFilter
+            FilterChip(
+                selected = selected,
+                onClick = { onSelect(option) },
+                label = { Text(text = option.label, maxLines = 1) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = BlushSurface,
+                    selectedLabelColor = BrandPrimary
+                ),
+                border = BorderStroke(1.dp, if (selected) BrandPrimary else BorderLine)
+            )
+        }
     }
 }
 
@@ -113,9 +187,11 @@ private fun ClientsHeader(
         Column {
             Text(
                 text = "Client Directory",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = TextHeading
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Bold
+                ),
+                color = BrandPrimary
             )
             Text(
                 text = "Automated appointment history & profiles",
@@ -176,8 +252,7 @@ private fun ClientsSearchBar(
 @Composable
 private fun ClientsContent(
     uiState: ClientsUiState,
-    onClearSearch: () -> Unit,
-    onClientClick: (phone: String) -> Unit,
+    actions: ClientsActions,
     modifier: Modifier = Modifier
 ) {
     when {
@@ -189,11 +264,12 @@ private fun ClientsContent(
         uiState.clients.isEmpty() -> {
             EmptyClientsView(
                 query = uiState.searchQuery,
-                onClearSearch = onClearSearch
+                onClearSearch = actions.onClearSearch,
+                onBookFirstVisit = actions.onBookFirstVisit
             )
         }
         else -> {
-            ClientsList(clients = uiState.clients, onClientClick = onClientClick)
+            ClientsList(clients = uiState.clients, onClientClick = actions.onClientClick)
         }
     }
 }
@@ -225,6 +301,7 @@ private fun ClientsList(
 private fun EmptyClientsView(
     query: String,
     onClearSearch: () -> Unit,
+    onBookFirstVisit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isSearching = query.isNotBlank()
@@ -259,10 +336,20 @@ private fun EmptyClientsView(
                 style = MaterialTheme.typography.bodySmall,
                 color = TextMuted
             )
+            Spacer(modifier = Modifier.height(16.dp))
             if (isSearching) {
-                Spacer(modifier = Modifier.height(16.dp))
                 OutlinedButton(onClick = onClearSearch) {
                     Text("Clear Search", color = BrandPrimary)
+                }
+            } else {
+                Button(
+                    onClick = onBookFirstVisit,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = BrandPrimary,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text("+ Book First Visit", fontWeight = FontWeight.Bold)
                 }
             }
         }

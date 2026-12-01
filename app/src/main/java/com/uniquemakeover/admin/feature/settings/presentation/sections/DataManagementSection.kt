@@ -82,7 +82,7 @@ fun DataManagementSection(
 private fun DataManagementHeader() {
     Column {
         Text(
-            text = "📦 Database Backup & Recovery",
+            text = "Database Backup & Recovery",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = BrandPrimary
@@ -101,17 +101,16 @@ internal fun DataManagementCardContent(
     isExporting: Boolean,
     onExportClick: () -> Unit
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.fillMaxWidth()
         ) {
             Icon(
                 imageVector = Icons.Outlined.Backup,
@@ -119,7 +118,7 @@ internal fun DataManagementCardContent(
                 tint = LuxuryGold,
                 modifier = Modifier.size(28.dp)
             )
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "Full Database Export",
                     style = MaterialTheme.typography.bodyMedium,
@@ -149,6 +148,7 @@ private fun ExportBackupButton(
     Button(
         onClick = onExportClick,
         enabled = !isExporting,
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = BrandPrimary,
